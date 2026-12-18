@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAHU GRAHAK SEWA KENDRA - Receipt</title>
+    <style>
+        /* --- GENERAL STYLES --- */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e6edf7 0%, #f4f6fb 50%, #edf3ff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        h1 { margin: 0 0 24px 0; font-size: 28px; color: #1f3b5b; transition: color 0.3s; }
+
+        .screen-wrapper {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .input-panel {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            width: 480px;
+            border-top: 3px solid #2563eb;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #374151; transition: color 0.3s; }
+        .form-group input, .form-group textarea { 
+            width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        /* --- TAB STYLING --- */
+        .major-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .major-btn { flex: 1; padding: 12px; font-weight: 700; border-radius: 8px; border: 2px solid #2563eb; cursor: pointer; background: white; color: #2563eb; transition: background 0.3s, color 0.3s; }
+        .major-btn.active { background: #2563eb; color: white; }
+
+        .sub-tabs { display: flex; flex-wrap: wrap; gap: 5px; background: #f1f5f9; padding: 5px; border-radius: 999px; margin-bottom: 20px; transition: background 0.3s; }
+        .sub-btn { flex: 1 1 95px; min-width: 95px; border: none; background: transparent; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 999px; transition: color 0.3s; }
+        .sub-btn.active { background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); color: #2563eb; }
+        .manual-sub-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; border-radius: 14px; }
+        .manual-sub-tabs .sub-btn { min-width: 0; grid-column: span 2; padding: 10px 6px; line-height: 1.25; }
+        .manual-sub-tabs .sub-btn:nth-child(4) { grid-column: 2 / span 2; }
+        .manual-sub-tabs .sub-btn:nth-child(5) { grid-column: 4 / span 2; }
+
+        .receipt-panel { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: fit-content; }
+        .button-group { display: flex; gap: 8px; margin-top: 0; width: 100%; box-sizing: border-box; }
+        .button-group button { min-width: 0; }
+        .print-btn { background: linear-gradient(135deg, #16a34a, #22c55e); color: white; border: none; padding: 16px 20px; flex: 2; cursor: pointer; font-size: 18px; font-weight: 700; border-radius: 999px; box-shadow: 0 8px 18px rgba(22, 163, 74, 0.35); }
+        .clear-btn { background: #ef4444; color: white; border: none; padding: 16px; flex: 1; cursor: pointer; font-size: 14px; font-weight: 700; border-radius: 999px; }
+
+        /* --- THEME TOGGLE --- */
+        .theme-toggle { position: absolute; top: 20px; right: 20px; background: #ffffff; border: 1px solid #d1d5db; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: background 0.3s, color 0.3s; }
+
+        /* --- RECEIPT PREVIEW (SCREEN) --- */
+        #receipt-preview {
+            background: #ffffff; width: 80mm; padding: 6mm; border-radius: 10px; border: 1px solid #e5e7eb; color: #000; line-height: 1.6;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+        .receipt-header { text-align: center; font-weight: 800; font-size: 22px; }
+        .receipt-subheader { text-align: center; font-size: 15px; margin-bottom: 10px; }
+        .receipt-divider { border-top: 2px dashed #000; margin: 10px 0; transition: border-color 0.3s; }
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .receipt-label { font-weight: 700; font-size: 15px; }
+        .receipt-value { font-weight: 600; text-align: right; font-size: 15px; }
+        .big-amount-row { text-align: center; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 10px 0; margin: 12px 0; transition: border-color 0.3s; }
+        .big-amount-value { font-size: 32px; font-weight: 900; }
+        .receipt-footer { text-align: center; margin-top: 20px; font-weight: 700; }
+
+        /* --- DARK MODE --- */
+        body.dark-mode { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); color: #f8fafc; }
+        body.dark-mode h1 { color: #f8fafc; }
+        body.dark-mode .theme-toggle { background: #1e293b; color: #f8fafc; border-color: #334155; }
+        body.dark-mode .input-panel { background: #1e293b; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); border-color: #3b82f6; }
+        body.dark-mode .form-group label { color: #cbd5e1; }
+        body.dark-mode .form-group input, body.dark-mode .form-group textarea { background: #0f172a; color: #f8fafc; border-color: #334155; }
+        body.dark-mode .major-btn { background: #26364b; color: #dbeafe; border-color: #60a5fa; }
+        body.dark-mode .major-btn:not(.active) { color: #bfdbfe; }
+        body.dark-mode .major-btn.active { background: #2563eb; color: #ffffff; border-color: #93c5fd; }
+        body.dark-mode .sub-tabs { background: #0f172a; }
+        body.dark-mode .sub-btn { color: #cbd5e1; }
+        body.dark-mode .sub-btn.active { background: #1e293b; color: #60a5fa; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        
+        /* Dark Mode for Receipt Preview */
+        body.dark-mode #receipt-preview { background: #0f172a; color: #f8fafc; border-color: #334155; }
+        body.dark-mode .receipt-divider { border-top-color: #64748b; }
+        body.dark-mode .big-amount-row { border-top-color: #64748b; border-bottom-color: #64748b; }
+
+        /* --- PROFESSIONAL PRINT STYLES --- */
+        @media print {
+            .input-panel, .button-group, h1, .theme-toggle { display: none !important; }
+            body { background: none; padding: 0; margin: 0; }
+            #receipt-preview { 
+                width: 58mm; 
+                box-shadow: none; 
+                border: none; 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                padding: 2mm; 
+                font-size: 15px; 
+                line-height: 1.4;
+                background: #ffffff !important; /* Force light background */
+                color: #000000 !important;      /* Force dark text */
+            }
+            .receipt-header { font-size: 20px !important; font-weight: 800; margin-bottom: 1mm; } 
+            .receipt-subheader { font-size: 14px; font-weight: 400; margin-bottom: 2mm; }
+            .receipt-row { margin-bottom: 4px; }
+            .receipt-label { font-size: 14px; font-weight: 700; }
+            .receipt-value { font-size: 15px; font-weight: 600; }
+            
+            /* Force black borders for print, overriding dark mode */
+            .big-amount-row { border-top: 1px solid #000 !important; border-bottom: 1px solid #000 !important; padding: 6px 0; margin: 6px 0; }
+            .receipt-divider { border-top: 1.5px dashed #000 !important; margin: 6px 0; }
+            
+            .big-amount-value { font-size: 32px !important; font-weight: 900; }
+            .receipt-footer { font-size: 14px; margin-top: 15px; font-weight: 700; }
+            @page { size: 58mm auto; margin: 0; }
+        }
+
+        /* --- HISTORY & SHORTCUT HELP --- */
+        .keyboard-toggle {
+            position: absolute; top: 20px; right: 145px;
+            background: #ffffff; border: 1px solid #d1d5db; color: #26384d;
+            width: 42px; height: 38px; border-radius: 999px; cursor: pointer;
+            font-size: 18px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .history-btn {
+            background: #64748b; color: white; border: none; padding: 14px 12px;
+            flex: 1.15; cursor: pointer; font-size: 14px; font-weight: 700; border-radius: 999px;
+        }
+        .history-overlay, .shortcut-overlay {
+            position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center;
+            padding:24px; background:rgba(15,23,42,.62);
+        }
+        .history-overlay.open, .shortcut-overlay.open { display:flex; }
+        .history-dialog, .shortcut-dialog {
+            width:min(980px,96vw); max-height:86vh; overflow:auto; background:#fff; color:#1f2937;
+            border-radius:16px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.3);
+        }
+        .shortcut-dialog { width:min(470px,94vw); }
+        .history-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
+        .history-heading h2 { margin:0; font-size:21px; color:#1f3b5b; }
+        .history-subtitle { margin-top:5px; color:#64748b; font-size:12px; }
+        .history-close { width:34px; height:34px; border:0; border-radius:50%; background:#e9eef5; color:#334155; font-size:23px; cursor:pointer; line-height:1; }
+        .history-filters { display:flex; gap:9px; margin-bottom:12px; }
+        .history-filters input, .history-filters select { min-width:0; flex:1; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#1f2937; font-size:13px; }
+        .history-table-wrap { overflow:auto; border:1px solid #e2e8f0; border-radius:9px; }
+        .history-table { width:100%; border-collapse:collapse; min-width:720px; }
+        .history-table th, .history-table td { padding:10px 11px; border-bottom:1px solid #e8edf3; text-align:left; font-size:12px; }
+        .history-table th { background:#f1f5f9; color:#475569; font-size:11px; }
+        .history-table td { color:#27364a; }
+        .history-table tr:last-child td { border-bottom:0; }
+        .history-empty { padding:30px 12px; text-align:center; color:#64748b; font-size:13px; }
+        .history-row-btn, .history-export { border:0; background:#2563eb; color:white; border-radius:7px; padding:7px 10px; cursor:pointer; font-size:11px; font-weight:700; }
+        .history-footer { display:flex; align-items:center; justify-content:space-between; margin-top:12px; color:#64748b; font-size:11px; }
+        .shortcut-grid { display:grid; grid-template-columns:1fr auto; gap:13px 18px; align-items:center; font-size:13px; color:#334155; }
+        .shortcut-grid kbd { background:#f1f5f9; border:1px solid #cbd5e1; border-bottom-width:2px; border-radius:6px; padding:5px 8px; color:#1e293b; font:700 11px 'Segoe UI',sans-serif; white-space:nowrap; }
+        .shortcut-note { font-size:11px; color:#64748b; line-height:1.5; margin:17px 0 0; }
+        body.dark-mode .keyboard-toggle { background:#1e293b; color:#f8fafc; border-color:#334155; }
+        body.dark-mode .history-btn { background:#475569; }
+        body.dark-mode .history-dialog, body.dark-mode .shortcut-dialog { background:#1e293b; color:#f8fafc; }
+        body.dark-mode .history-heading h2 { color:#f8fafc; }
+        body.dark-mode .history-subtitle, body.dark-mode .history-empty,
+        body.dark-mode .history-footer, body.dark-mode .shortcut-note { color:#a9b8ca; }
+        body.dark-mode .history-close { background:#334155; color:#f8fafc; }
+        body.dark-mode .history-filters input, body.dark-mode .history-filters select {
+            background:#0f172a; color:#f8fafc; border-color:#475569;
+        }
+        body.dark-mode .history-table-wrap { border-color:#334155; }
+        body.dark-mode .history-table th { background:#0f172a; color:#cbd5e1; }
+        body.dark-mode .history-table td { color:#e2e8f0; border-color:#334155; }
+        body.dark-mode .shortcut-grid { color:#e2e8f0; }
+        body.dark-mode .shortcut-grid kbd { background:#0f172a; border-color:#475569; color:#f8fafc; }
+        @media(max-width:700px) {
+            .history-filters { flex-direction:column; }
+            .keyboard-toggle { right:135px; }
+            .sub-tabs { flex-wrap:wrap; border-radius:14px; }
+            .sub-btn { min-width:calc(50% - 5px); }
+        }
+        @media print {
+            .keyboard-toggle, .history-overlay, .shortcut-overlay { display:none !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌓Dark Mode </button>
+    <button class="keyboard-toggle" type="button" onclick="openShortcutHelp()" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">⌨</button>
+
+    <h1>SAHU GRAHAK SEWA KENDRA</h1>
+
+    <div class="screen-wrapper">
+        <div class="input-panel">
+            <div class="major-tabs">
+                <button class="major-btn active" id="btnAuto" onclick="setMajorTab('auto')">Automatic</button>
+                <button class="major-btn" id="btnManual" onclick="setMajorTab('manual')">Manual</button>
+            </div>
+
+            <div id="auto-controls">
+                <div class="sub-tabs">
+                    <button class="sub-btn active" id="subAutoWithdraw" onclick="setAutoSubTab('withdraw')">AEPS Withdrawal</button>
+                    <button class="sub-btn" id="subAutoDeposit" onclick="setAutoSubTab('deposit')">AEPS Deposit</button>
+                    <button class="sub-btn" id="subAutoTransfer" onclick="setAutoSubTab('transfer')">Money Transfer</button>
+                </div>
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" id="genName" class="clearable" oninput="this.value = this.value.toUpperCase(); updateReceipt()">
+                </div>
+                <div class="form-group">
+                    <label id="autoPasteLabel">Paste Withdrawal Message</label>
+                    <textarea id="genRawText" class="clearable" placeholder="Paste message here..." oninput="updateReceipt()" style="min-height: 100px;"></textarea>
+                </div>
+                <div class="form-group" id="autoTotalGroup" style="display:none">
+                    <label>Total Balance</label>
+                    <input type="text" id="autoTotalInput" class="clearable" placeholder="Enter total balance" oninput="updateReceipt()">
+                </div>
+            </div>
+
+            <div id="manual-controls" style="display:none">
+                <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px;">Select Mode</label>
+                <div class="sub-tabs manual-sub-tabs">
+                    <button id="mATM" class="sub-btn active" onclick="setManualMode('ATM')">ATM</button>
+                    <button id="mDep" class="sub-btn" onclick="setManualMode('AEPS Deposit')">AEPS Deposit</button>
+                    <button id="mWith" class="sub-btn" onclick="setManualMode('AEPS Withdrawal')">AEPS Withdrawal</button>
+                    <button id="mUPI" class="sub-btn" onclick="setManualMode('UPI')">UPI</button>
+                    <button id="mBalance" class="sub-btn" onclick="setManualMode('Balance Enquiry')">Balance Enquiry</button>
+                </div>
+                <div class="form-group"><label>Customer Name</label><input type="text" id="inName" class="clearable" oninput="this.value = this.value.toUpperCase(); updateReceipt()"></div>
+                
+                <div class="form-group" id="mRecipientGroup" style="display:none"><label>Recipient Name</label><input type="text" id="inRecipient" class="clearable" oninput="this.value = this.value.toUpperCase(); updateReceipt()"></div>
+                
+                <div class="form-group" id="mAadhaarGroup" style="display:none"><label>Aadhaar Number</label><input type="text" id="inAadhaar" class="clearable" oninput="updateReceipt()"></div>
+                <div class="form-group" id="mBankGroup"><label>Bank Name</label><input type="text" id="inBank" class="clearable" oninput="this.value = this.value.toUpperCase(); updateReceipt()"></div>
+                <div class="form-group" id="mTxnGroup"><label>Transaction ID</label><input type="text" id="inTxn" class="clearable" oninput="updateReceipt()"></div>
+                <div class="form-group"><label id="manualAmtLabel">Amount</label><input type="number" id="inAmt" class="clearable" oninput="updateReceipt()"></div>
+                <div class="form-group" id="mTotalGroup"><label id="manualTotalLabel">Remaining Balance</label><input type="text" id="inTotal" class="clearable" oninput="updateReceipt()"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Receipt Number</label>
+                <input type="number" id="inReceiptNo" oninput="updateReceiptNo(this.value)">
+            </div>
+
+        </div>
+
+        <div class="receipt-panel">
+            <div id="receipt-preview">
+            <div class="receipt-header">साहू ग्राहक सेवा केंद्र, मोपका</div>
+            <div class="receipt-subheader"><span id="outTime">लोड हो रहा है...</span></div>
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-row"><span class="receipt-label">ग्राहक का नाम</span><span class="receipt-value" id="outName">-----</span></div>
+            <div class="receipt-row"><span class="receipt-label">रसीद संख्या</span><span class="receipt-value" id="outReceiptNo">0001</span></div>
+            <div class="receipt-row"><span class="receipt-label">मोड</span><span class="receipt-value" id="outMode">ATM</span></div>
+            
+            <div class="receipt-row" id="outBeneRow" style="display:none"><span class="receipt-label">प्राप्तकर्ता</span><span class="receipt-value" id="outBene">-----</span></div>
+            <div class="receipt-row" id="outAccRow" style="display:none"><span class="receipt-label">खाता संख्या</span><span class="receipt-value" id="outAcc">-----</span></div>
+            
+            <div class="receipt-row" id="outAadhaarRow" style="display:none"><span class="receipt-label">आधार नंबर</span><span class="receipt-value" id="outAadhaar">-----</span></div>
+            <div class="receipt-row" id="outBankRow"><span class="receipt-label">बैंक</span><span class="receipt-value" id="outBank">-----</span></div>
+            <div class="receipt-row" id="outTxnRow"><span class="receipt-label">ट्रांजैक्शन आईडी</span><span class="receipt-value" id="outTxn">-----</span></div>
+
+            <div class="big-amount-row">
+                <span class="receipt-label" id="outAmtLabel">निकासी राशि</span>
+                <div class="big-amount-value">₹<span id="outAmt">0</span></div>
+            </div>
+
+            <div class="receipt-row" id="outTotalRow"><span class="receipt-label" id="outTotalLabel">शेष राशि</span><span class="receipt-value">₹<span id="outTotal">0.00</span></span></div>
+
+                <div class="receipt-divider" id="bottomReceiptDivider"></div>
+                <div class="receipt-footer">धन्यवाद ,कृपया पुनः पधारे 🙏</div>
+            </div>
+            <div class="button-group">
+                <button class="print-btn" onclick="handlePrint()">Print</button>
+                <button class="clear-btn" onclick="clearFields()">Clear</button>
+                <button class="history-btn" type="button" onclick="openReceiptHistory()">History</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="history-overlay" id="historyOverlay" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+        <div class="history-dialog">
+            <div class="history-heading">
+                <div>
+                    <h2 id="historyTitle">Receipt History</h2>
+                    <div class="history-subtitle">Search previously issued receipts and print them again</div>
+                </div>
+                <button class="history-close" type="button" onclick="closeReceiptHistory()" aria-label="Close">×</button>
+            </div>
+            <div class="history-filters">
+                <input type="search" id="historySearch" placeholder="Search customer name or receipt number...">
+                <select id="historyModeFilter">
+                    <option value="">All Modes</option>
+                    <option>ATM</option><option>AEPS Deposit</option><option>AEPS Withdrawal</option>
+                    <option>Money Transfer</option><option>UPI</option><option>Balance Enquiry</option>
+                </select>
+                <input type="date" id="historyDateFilter" aria-label="Choose date">
+            </div>
+            <div class="history-table-wrap">
+                <table class="history-table">
+                    <thead><tr><th>Receipt</th><th>Date / Time</th><th>Customer</th><th>Mode</th><th>Amount</th><th>Action</th></tr></thead>
+                    <tbody id="historyRows"></tbody>
+                </table>
+                <div class="history-empty" id="historyEmpty">No receipt history available yet.</div>
+            </div>
+            <div class="history-footer">
+                <span id="historyCount">0 receipts</span>
+                <button type="button" class="history-export" onclick="exportReceiptHistory()">Backup JSON</button>
+            </div>
+        </div>
+    </div>
+    <div class="shortcut-overlay" id="shortcutOverlay" role="dialog" aria-modal="true" aria-labelledby="shortcutTitle">
+        <div class="shortcut-dialog">
+            <div class="history-heading">
+                <h2 id="shortcutTitle">⌨ Keyboard Shortcuts</h2>
+                <button class="history-close" type="button" onclick="closeShortcutHelp()" aria-label="Close">×</button>
+            </div>
+            <div class="shortcut-grid">
+                <span>Print current receipt</span><kbd>Ctrl + P</kbd>
+                <span>Open receipt history / search</span><kbd>Ctrl + K</kbd>
+                <span>Clear current transaction</span><kbd>Ctrl + L</kbd>
+                <span>Close open dialog</span><kbd>Esc</kbd>
+            </div>
+            <p class="shortcut-note">Some shortcuts may be reserved by the browser. Use the on-screen buttons in that case.</p>
+        </div>
+    </div>
+
+    <script>
+        let majorTab = 'auto';
+        let autoSub = 'withdraw';
+        let manualMode = 'ATM';
+
+        const autoDrafts = { withdraw: {}, deposit: {}, transfer: {}, balance: {} };
+        const manualDrafts = { ATM: {}, 'AEPS Deposit': {}, 'AEPS Withdrawal': {}, UPI: {}, 'Balance Enquiry': {} };
+        const autoFieldIds = ['genName', 'genRawText', 'autoTotalInput'];
+        const manualFieldIds = ['inName', 'inRecipient', 'inAadhaar', 'inBank', 'inTxn', 'inAmt', 'inTotal'];
+        const HISTORY_DB = 'SahuReceiptHistoryDB';
+        const HISTORY_STORE = 'receipts';
+        const HISTORY_FALLBACK_KEY = 'sahuReceiptHistoryFallbackV1';
+        let historyDbPromise = null;
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        function formatNumber(val) {
+            if (!val || isNaN(val.toString().replace(/,/g, ''))) return val;
+            let num = val.toString().replace(/,/g, '');
+            return Number(num).toLocaleString('en-IN');
+        }
+
+        function captureFields(ids) {
+            const values = {};
+            ids.forEach(id => { values[id] = document.getElementById(id).value; });
+            return values;
+        }
+
+        function restoreFields(ids, values) {
+            ids.forEach(id => {
+                document.getElementById(id).value = values && values[id] !== undefined ? values[id] : '';
+            });
+        }
+
+        function saveActiveDraft() {
+            if (majorTab === 'auto') autoDrafts[autoSub] = captureFields(autoFieldIds);
+            else manualDrafts[manualMode] = captureFields(manualFieldIds);
+        }
+
+        function restoreActiveDraft() {
+            if (majorTab === 'auto') restoreFields(autoFieldIds, autoDrafts[autoSub]);
+            else restoreFields(manualFieldIds, manualDrafts[manualMode]);
+        }
+
+        function setMajorTab(t) {
+            if (majorTab) saveActiveDraft();
+            majorTab = t;
+            document.getElementById('btnAuto').classList.toggle('active', t === 'auto');
+            document.getElementById('btnManual').classList.toggle('active', t === 'manual');
+            document.getElementById('auto-controls').style.display = (t === 'auto' ? 'block' : 'none');
+            document.getElementById('manual-controls').style.display = (t === 'manual' ? 'block' : 'none');
+            restoreActiveDraft();
+            updateReceipt();
+        }
+
+        function setAutoSubTab(s) {
+            saveActiveDraft();
+            autoSub = s;
+            document.getElementById('subAutoWithdraw').classList.toggle('active', s === 'withdraw');
+            document.getElementById('subAutoDeposit').classList.toggle('active', s === 'deposit');
+            document.getElementById('subAutoTransfer').classList.toggle('active', s === 'transfer');
+
+            const labels = {
+                withdraw: 'Paste Withdrawal Message',
+                deposit: 'Paste Deposit Message',
+                transfer: 'Paste Transfer Message',
+                balance: 'Paste Balance Enquiry Message'
+            };
+            document.getElementById('autoPasteLabel').textContent = labels[s];
+            document.getElementById('autoTotalGroup').style.display = (s === 'withdraw' ? 'none' : 'block');
+            document.querySelector('#autoTotalGroup label').textContent =
+                (s === 'balance' ? 'Available Balance' : 'Total Balance');
+            restoreActiveDraft();
+            updateReceipt();
+        }
+
+        function setManualMode(m) {
+            saveActiveDraft();
+            manualMode = m;
+            document.getElementById('mATM').classList.toggle('active', m === 'ATM');
+            document.getElementById('mDep').classList.toggle('active', m === 'AEPS Deposit');
+            document.getElementById('mWith').classList.toggle('active', m === 'AEPS Withdrawal');
+            document.getElementById('mUPI').classList.toggle('active', m === 'UPI');
+            document.getElementById('mBalance').classList.toggle('active', m === 'Balance Enquiry');
+
+            const isUPI = (m === 'UPI');
+            const isATM = (m === 'ATM');
+            const isBalance = (m === 'Balance Enquiry');
+
+            document.getElementById('mAadhaarGroup').style.display = (isATM || isUPI ? 'none' : 'block');
+            document.getElementById('mBankGroup').style.display = (isUPI ? 'none' : 'block');
+            document.getElementById('mTxnGroup').style.display = (isUPI || isBalance ? 'none' : 'block');
+            document.getElementById('mTotalGroup').style.display = (isUPI ? 'none' : 'block');
+            document.getElementById('mRecipientGroup').style.display = (isUPI ? 'block' : 'none');
+            document.querySelector('#mAadhaarGroup label').textContent = 'Last 4 Digits of Aadhaar';
+            document.getElementById('inAadhaar').maxLength = 4;
+            document.getElementById('inAadhaar').placeholder = 'Last 4 digits';
+
+            document.getElementById('manualAmtLabel').textContent =
+                (m === 'AEPS Deposit' ? 'Deposit Amount' : (isUPI ? 'UPI Amount' : 'Withdrawal Amount'));
+            document.getElementById('manualTotalLabel').textContent =
+                (isBalance ? 'Available Balance' : (m === 'AEPS Deposit' ? 'Total Amount' : 'Remaining Balance'));
+            document.querySelector('#mTotalGroup label').textContent =
+                (isBalance ? 'Available Balance' : (m === 'AEPS Deposit' ? 'Total Amount' : 'Remaining Balance'));
+            document.getElementById('inAmt').parentElement.style.display = (isBalance ? 'none' : 'block');
+
+            restoreActiveDraft();
+            updateReceipt();
+        }
+
+        function parseAuto() {
+            const raw = document.getElementById('genRawText').value || '';
+            const res = {
+                bank: '-----', amt: '0', total: '0.00', txn: '-----',
+                aadhaar: '-----', bene: '-----', acc: '-----',
+                detected: {}
+            };
+
+            if (autoSub === 'transfer') {
+                const lines = raw.split('\n');
+                const details = {};
+                lines.forEach(line => {
+                    const parts = line.split('\t');
+                    if (parts.length === 2) details[parts[0].trim()] = parts[1].trim();
+                });
+
+                if (details['Bene Bank and IFSC']) res.bank = details['Bene Bank and IFSC'];
+                if (details['Txn Amount']) res.amt = details['Txn Amount'].replace('₹', '');
+                if (details['Txn ID']) res.txn = details['Txn ID'];
+                if (details['Bene Name']) res.bene = details['Bene Name'].toUpperCase();
+                if (details['Bene Account No.']) res.acc = details['Bene Account No.'];
+                if (details['Total Amt']) res.total = details['Total Amt'].replace('₹', '');
+                if (details['Customer Name & Mobile']) {
+                    const namePart = details['Customer Name & Mobile'].split(' - ')[0];
+                    if (!document.getElementById('genName').value) {
+                        document.getElementById('genName').value = namePart.toUpperCase();
+                    }
+                }
+                res.detected = {
+                    bank: !!details['Bene Bank and IFSC'], amount: !!details['Txn Amount'],
+                    txn: !!details['Txn ID'], bene: !!details['Bene Name'],
+                    account: !!details['Bene Account No.'], total: !!details['Total Amt']
+                };
+            } else {
+                // Keep the existing extraction expressions for the established AEPS message formats.
+                const bankMatch = raw.match(/(?:Bank Name[:\s]+|Customer Bank Name\s+)([^\n\r]+)/i);
+                const amtMatch = raw.match(/(?:Withdrawal|Deposit) Amount\s+([0-9.,]+)/i);
+                const txnMatch = raw.match(/Transaction ID\s+([0-9]+)/i);
+                const aadharMatch = raw.match(/Aadhaar Number\s+([xX0-9 ]+)/i);
+                const totalMatch = raw.match(/(?:Available Balance|Balance)[:\s]+([0-9.,NA]+)/i);
+                const nameMatch = raw.match(/Customer Name\s+([^\n\r]+)/i);
+
+                if (bankMatch) res.bank = bankMatch[1].trim();
+                if (amtMatch) res.amt = amtMatch[1];
+                if (txnMatch) res.txn = txnMatch[1];
+                if (aadharMatch) res.aadhaar = aadharMatch[1].trim();
+                if (totalMatch && totalMatch[1] !== 'NA') res.total = totalMatch[1];
+
+                if (nameMatch && !document.getElementById('genName').value) {
+                    document.getElementById('genName').value = nameMatch[1].trim().toUpperCase();
+                }
+                res.detected = {
+                    bank: !!bankMatch, amount: !!amtMatch, txn: !!txnMatch,
+                    aadhaar: !!aadharMatch, balance: !!(totalMatch && totalMatch[1] !== 'NA'),
+                    name: !!nameMatch || !!document.getElementById('genName').value
+                };
+            }
+            return res;
+        }
+
+        function updateReceipt() {
+            let name, bank, mode, amt, total, aadhaar, txn, bene, acc;
+            let isDeposit = false, isTransfer = false, isBalance = false;
+
+            if (majorTab === 'auto') {
+                const p = parseAuto();
+                isDeposit = (autoSub === 'deposit');
+                isTransfer = (autoSub === 'transfer');
+                isBalance = (autoSub === 'balance');
+                mode = isTransfer ? 'Money Transfer' :
+                    (isBalance ? 'Balance Enquiry' : (isDeposit ? 'AEPS Deposit' : 'AEPS Withdrawal'));
+                name = document.getElementById('genName').value.toUpperCase() || '-----';
+                bank = p.bank; amt = p.amt; txn = p.txn; aadhaar = p.aadhaar;
+                bene = p.bene; acc = p.acc;
+                total = (isDeposit || isTransfer || isBalance) ?
+                    (document.getElementById('autoTotalInput').value || p.total) : p.total;
+            } else {
+                isDeposit = (manualMode === 'AEPS Deposit');
+                isBalance = (manualMode === 'Balance Enquiry');
+                isTransfer = false;
+                mode = manualMode;
+                name = document.getElementById('inName').value.toUpperCase() || '-----';
+                bank = document.getElementById('inBank').value.toUpperCase() || '-----';
+                amt = document.getElementById('inAmt').value || '0';
+                total = document.getElementById('inTotal').value || '0.00';
+                txn = document.getElementById('inTxn').value || '-----';
+                aadhaar = document.getElementById('inAadhaar').value || '-----';
+                bene = (manualMode === 'UPI') ?
+                    (document.getElementById('inRecipient').value.toUpperCase() || '-----') : '-----';
+                acc = '-----';
+            }
+
+            document.getElementById('outName').textContent = name;
+            document.getElementById('outMode').textContent = mode;
+            document.getElementById('outBank').textContent = bank;
+            document.getElementById('outAmt').textContent = formatNumber(isBalance ? total : amt);
+            document.getElementById('outTotal').textContent = formatNumber(total);
+            document.getElementById('outTxn').textContent = txn;
+            document.getElementById('outAadhaar').textContent = aadhaar;
+
+            document.getElementById('outAadhaarRow').style.display =
+                (mode === 'ATM' || mode === 'UPI' || isTransfer ? 'none' : 'flex');
+            document.getElementById('outBeneRow').style.display =
+                (isTransfer || mode === 'UPI' ? 'flex' : 'none');
+            document.getElementById('outAccRow').style.display = (isTransfer ? 'flex' : 'none');
+            document.getElementById('outBankRow').style.display = (mode === 'UPI' ? 'none' : 'flex');
+            document.getElementById('outTxnRow').style.display = (mode === 'UPI' || isBalance ? 'none' : 'flex');
+            document.getElementById('outTotalRow').style.display =
+                (mode === 'UPI' || isBalance ? 'none' : 'flex');
+            document.getElementById('bottomReceiptDivider').style.display =
+                (mode === 'UPI' || isBalance ? 'none' : 'block');
+
+            document.getElementById('outBene').textContent = bene;
+            document.getElementById('outAcc').textContent = acc;
+            document.getElementById('outAmtLabel').textContent = isBalance ? 'उपलब्ध शेष राशि' :
+                (isDeposit ? 'जमा राशि' : (isTransfer ? 'ट्रांसफर राशि' :
+                (mode === 'UPI' ? 'UPI राशि' : 'निकासी राशि')));
+            document.getElementById('outTotalLabel').textContent =
+                (isDeposit || isTransfer) ? 'कुल राशि' : 'शेष राशि';
+            document.getElementById('outReceiptNo').textContent =
+                document.getElementById('inReceiptNo').value.toString().padStart(4, '0');
+        }
+
+        function updateReceiptNo(v) {
+            const value = String(v ?? '');
+            document.getElementById('outReceiptNo').textContent = value.padStart(4, '0');
+            try {
+                if (value && Number.isSafeInteger(Number(value)) && Number(value) >= 1) {
+                    localStorage.setItem('rNo', value);
+                }
+            } catch (error) {
+                console.warn('Could not save receipt number:', error);
+            }
+        }
+
+        function validateReceiptNumber() {
+            const input = document.getElementById('inReceiptNo');
+            const value = input.value.trim();
+            const number = Number(value);
+            if (!value || !Number.isSafeInteger(number) || number < 1) {
+                alert('Please enter a valid whole receipt number of 1 or greater.');
+                input.focus();
+                return false;
+            }
+            return true;
+        }
+
+        function clearFields() {
+            if (majorTab === 'auto') {
+                autoFieldIds.forEach(id => { document.getElementById(id).value = ''; });
+                autoDrafts[autoSub] = captureFields(autoFieldIds);
+            } else {
+                manualFieldIds.forEach(id => { document.getElementById(id).value = ''; });
+                manualDrafts[manualMode] = captureFields(manualFieldIds);
+            }
+            updateReceipt();
+        }
+
+        function openHistoryDatabase() {
+            if (!('indexedDB' in window)) return Promise.resolve(null);
+            if (historyDbPromise) return historyDbPromise;
+            historyDbPromise = new Promise(resolve => {
+                try {
+                    const request = indexedDB.open('SahuReceiptHistoryDB', 1);
+                    request.onupgradeneeded = () => {
+                        const db = request.result;
+                        if (!db.objectStoreNames.contains('receipts')) {
+                            db.createObjectStore('receipts', { keyPath: 'id' });
+                        }
+                    };
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => resolve(null);
+                    request.onblocked = () => resolve(null);
+                } catch (error) {
+                    // Some file:// browser contexts disable IndexedDB; localStorage is the fallback.
+                    resolve(null);
+                }
+            });
+            return historyDbPromise;
+        }
+
+        async function saveReceiptHistory(record) {
+            const db = await openHistoryDatabase();
+            if (db) {
+                const saved = await new Promise(resolve => {
+                    try {
+                        const tx = db.transaction('receipts', 'readwrite');
+                        tx.objectStore('receipts').put(record);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                        tx.onabort = () => resolve(false);
+                    } catch (error) {
+                        resolve(false);
+                    }
+                });
+                if (saved) return;
+            }
+            try {
+                const list = JSON.parse(localStorage.getItem('sahuReceiptHistoryFallbackV1') || '[]');
+                list.unshift(record);
+                localStorage.setItem('sahuReceiptHistoryFallbackV1', JSON.stringify(list.slice(0, 500)));
+            } catch (error) {
+                console.error('Could not save receipt history:', error);
+                alert('Receipt history could not be saved. Please check browser storage.');
+            }
+        }
+
+        async function getReceiptHistory() {
+            const db = await openHistoryDatabase();
+            if (db) {
+                return await new Promise(resolve => {
+                    const tx = db.transaction('receipts', 'readonly');
+                    const request = tx.objectStore('receipts').getAll();
+                    request.onsuccess = () => resolve(request.result || []);
+                    request.onerror = () => resolve([]);
+                });
+            }
+            try {
+                return JSON.parse(localStorage.getItem('sahuReceiptHistoryFallbackV1') || '[]');
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function safeText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[char]));
+        }
+
+        function localDateKey(isoDate) {
+            const date = new Date(isoDate);
+            if (Number.isNaN(date.getTime())) return '';
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return year + '-' + month + '-' + day;
+        }
+
+        async function renderReceiptHistory() {
+            const all = await getReceiptHistory();
+            const query = document.getElementById('historySearch').value.trim().toLowerCase();
+            const mode = document.getElementById('historyModeFilter').value;
+            const date = document.getElementById('historyDateFilter').value;
+            const filtered = all.filter(record => {
+                const searchText = (record.customer + ' ' + record.receiptNo).toLowerCase();
+                return (!query || searchText.includes(query)) &&
+                    (!mode || record.mode === mode) &&
+                    (!date || localDateKey(record.createdAt) === date);
+            }).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+            document.getElementById('historyRows').innerHTML = filtered.map(record => {
+                const dateText = record.createdAt ?
+                    new Date(record.createdAt).toLocaleString('en-IN', {
+                        day: '2-digit', month: '2-digit', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit', hour12: true
+                    }) : '—';
+                return '<tr><td>' + safeText(record.receiptNo) + '</td><td>' + safeText(dateText) +
+                    '</td><td>' + safeText(record.customer) + '</td><td>' + safeText(record.mode) +
+                    '</td><td>' + safeText(record.amount) + '</td><td><button class="history-row-btn" type="button" data-reprint-id="' +
+                    safeText(record.id) + '">Reprint</button></td></tr>';
+            }).join('');
+            document.getElementById('historyEmpty').style.display = filtered.length ? 'none' : 'block';
+            document.getElementById('historyCount').textContent = filtered.length + ' receipts';
+        }
+
+        function openReceiptHistory() {
+            document.getElementById('historyOverlay').classList.add('open');
+            renderReceiptHistory();
+            setTimeout(() => document.getElementById('historySearch').focus(), 0);
+        }
+
+        function closeReceiptHistory() {
+            document.getElementById('historyOverlay').classList.remove('open');
+        }
+
+        function openShortcutHelp() {
+            document.getElementById('shortcutOverlay').classList.add('open');
+        }
+
+        function closeShortcutHelp() {
+            document.getElementById('shortcutOverlay').classList.remove('open');
+        }
+
+        function getCurrentReceiptRecord() {
+            return {
+                id: Date.now() + '-' + Math.random().toString(16).slice(2),
+                receiptNo: document.getElementById('outReceiptNo').textContent,
+                createdAt: new Date().toISOString(),
+                customer: document.getElementById('outName').textContent,
+                mode: document.getElementById('outMode').textContent,
+                amount: '₹' + document.getElementById('outAmt').textContent,
+                receiptHTML: document.getElementById('receipt-preview').innerHTML
+            };
+        }
+
+        async function handlePrint() {
+            if (!validateReceiptNumber()) return;
+            const record = getCurrentReceiptRecord();
+
+            // Preserve the original print-number behaviour, including advancing after cancellation.
+            window.print();
+            await saveReceiptHistory(record);
+
+            const current = parseInt(localStorage.getItem('rNo') || document.getElementById('inReceiptNo').value, 10);
+            const nextNumber = (Number.isFinite(current) ? current : 0) + 1;
+            document.getElementById('inReceiptNo').value = String(nextNumber);
+            updateReceiptNo(String(nextNumber));
+            updateReceipt();
+        }
+
+        async function reprintReceipt(id) {
+            const records = await getReceiptHistory();
+            const record = records.find(item => item.id === id);
+            if (!record) return;
+
+            const preview = document.getElementById('receipt-preview');
+            const originalHTML = preview.innerHTML;
+            preview.innerHTML = record.receiptHTML;
+            window.print();
+            preview.innerHTML = originalHTML;
+            updateReceipt();
+        }
+
+        async function exportReceiptHistory() {
+            const records = await getReceiptHistory();
+            const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'sahu-receipt-history-backup.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function initHistoryUI() {
+            document.getElementById('historySearch').addEventListener('input', renderReceiptHistory);
+            document.getElementById('historyModeFilter').addEventListener('change', renderReceiptHistory);
+            document.getElementById('historyDateFilter').addEventListener('change', renderReceiptHistory);
+            document.getElementById('historyRows').addEventListener('click', event => {
+                const button = event.target.closest('[data-reprint-id]');
+                if (button) reprintReceipt(button.getAttribute('data-reprint-id'));
+            });
+            ['historyOverlay', 'shortcutOverlay'].forEach(id => {
+                document.getElementById(id).addEventListener('click', event => {
+                    if (event.target.id === id) {
+                        if (id === 'historyOverlay') closeReceiptHistory();
+                        else closeShortcutHelp();
+                    }
+                });
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    closeReceiptHistory();
+                    closeShortcutHelp();
+                    return;
+                }
+                if (event.ctrlKey && event.key.toLowerCase() === 'p') {
+                    event.preventDefault();
+                    handlePrint();
+                } else if (event.ctrlKey && event.key.toLowerCase() === 'k') {
+                    event.preventDefault();
+                    openReceiptHistory();
+                } else if (event.ctrlKey && event.key.toLowerCase() === 'l') {
+                    event.preventDefault();
+                    clearFields();
+                }
+            });
+        }
+
+        document.addEventListener('input', event => {
+            if (event.target && event.target.classList.contains('clearable')) saveActiveDraft();
+        });
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('outTime').textContent = now.toLocaleString('en-IN', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+        }, 1000);
+
+        const saved = localStorage.getItem('rNo') || '1';
+        document.getElementById('inReceiptNo').value = saved;
+        document.getElementById('inReceiptNo').setAttribute('min', '1');
+        document.getElementById('inReceiptNo').setAttribute('step', '1');
+        updateReceiptNo(saved);
+        setMajorTab('manual');
+        setManualMode('ATM');
+        document.body.classList.add('dark-mode');
+        initHistoryUI();
+    </script>
+</body>
+</html>
